@@ -1,6 +1,26 @@
-version: "3.8"
-
 services:
+  api:
+    build:
+      context: .
+      target: runtime
+    ports:
+      - "8000:8000"
+    environment:
+      BANK_BASE_URL: http://bank_simulator:8080
+    depends_on:
+      - bank_simulator
+
+  # Run with `make test`; the profile keeps it out of `docker compose up`.
+  test:
+    build:
+      context: .
+      target: test
+    profiles: ["test"]
+    volumes:
+      - type: bind
+        source: .
+        target: /app
+
   bank_simulator:
     container_name: bank_simulator
     image: bbyars/mountebank:2.8.1
@@ -12,4 +32,3 @@ services:
       - type: bind
         source: ./imposters
         target: /imposters
-      

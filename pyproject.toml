@@ -1,21 +1,59 @@
-[tool.poetry]
+[project]
 name = "payment-gateway-api"
 version = "0.1.0"
 description = "Payment Gateway API"
-authors = ["Author <author@example.com>"]
 readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "fastapi (>=0.166.0,<0.167.0)",
+    "uvicorn[standard] (>=0.56.0,<0.57.0)",
+    "httpx2 (>=2.18.1,<3.0.0)",
+    "pydantic (>=2.14.4,<3.0.0)",
+    "pydantic-settings (>=2.16.4,<3.0.0)",
+]
 
-[tool.poetry.dependencies]
-python = "^3.8"
-uvicorn = "^0.17.6"
-gunicorn = "^20.1.0"
-fastapi = "^0.103.2"
+[dependency-groups]
+dev = [
+    "pytest (>=9.2.0,<10.0.0)",
+    "ruff (>=0.17.7,<0.18.0)",
+    "mypy (>=2.4.1,<3.0.0)",
+    "anyio (>=4.16.0,<5.0.0)",  # its pytest plugin runs the async tests
+]
 
-[tool.poetry.group.dev.dependencies]
-pytest = "^6.2.4"
-requests = "^2.31.0"
-httpx = "^0.25.0"
+[tool.poetry]
+# This is a service, not a library to publish: Poetry manages the dependencies only.
+package-mode = false
 
-[build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# Integration tests need the bank simulator: `make test-integration` runs them.
+addopts = "-ra --strict-markers --import-mode=importlib -m 'not integration'"
+markers = ["integration: needs the running bank simulator (make test-integration)"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes: unused imports/variables, undefined names
+    "I",        # import sorting
+    "N",        # pep8 naming
+    "UP",       # pyupgrade: modern syntax for the target version
+    "B",        # bugbear: likely bugs
+    "SIM",      # simplifications
+    "ASYNC",    # blocking calls inside async code
+    "S",        # bandit: security
+    "RUF",      # ruff-specific
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # assert is how pytest checks
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["payment_gateway_api", "tests"]
+plugins = ["pydantic.mypy"]  # understands pydantic model constructors

@@ -1,0 +1,28 @@
+{
+  // VS Code runs inside the same `test` container as `make test`:
+  // same Python (3.14.11) and same dependencies (/opt/venv) as the tests.
+  "name": "payment-gateway-api",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "test",
+  "runServices": ["test"],
+  "workspaceFolder": "/app",
+  // The `test` image runs pytest by default; keep the container alive instead.
+  "overrideCommand": true,
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": { "version": "os-provided" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff",
+        "ms-python.mypy-type-checker"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/opt/venv/bin/python",
+        "python.testing.pytestEnabled": true
+      }
+    }
+  }
+}
